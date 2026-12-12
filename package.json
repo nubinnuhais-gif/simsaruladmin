@@ -1,0 +1,33 @@
+{
+  "name": "simsarulhaq-com",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "build:fast": "astro build",
+    "preview": "astro preview",
+    "cms": "npx decap-server",
+    "admin:auth": "node --env-file=server/admin-auth/.env server/admin-auth/server.js",
+    "admin:password": "node server/admin-auth/set-password.mjs",
+    "prebuild": "node scripts-make-preview-css.mjs",
+    "prebuild:fast": "node scripts-make-preview-css.mjs",
+    "predev": "node scripts-make-preview-css.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/manrope": "^5.3.2",
+    "astro": "^7.4.14",
+    "marked": "^18.4.1",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
+  }
+}

@@ -1,0 +1,12 @@
+---
+import { youtubeThumb } from '../lib/site';
+interface Props { id: string; title: string; poster?: string; label?: string }
+const { id, title, poster, label } = Astro.props;
+---
+<div class="video" data-video={id} data-title={title}>
+  <button class="video__poster" type="button" aria-label={`Play video: ${title}`}>
+    <img src={poster || youtubeThumb(id)} alt="" width="480" height="360" loading="lazy" />
+    <span class="video__play" aria-hidden="true"></span>
+    {label && <span class="video__label">{label}</span>}
+  </button>
+</div>

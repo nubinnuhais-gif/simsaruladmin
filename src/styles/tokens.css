@@ -1,0 +1,35 @@
+:root {
+  /* Colour */
+  --blue: #183be8;
+  --blue-dark: #1028ae;
+  --blue-soft: #6f89ff;
+  --ink: #171819;
+  --paper: #f7f7f4;
+  --line: #d9d9d3;
+  --black: #050505;
+  --dark-bg: #191b1e;
+  --lime: #d7ef93;
+  --muted: #555;
+  --muted-on-dark: #b7b8bd;
+  --focus: #e89127;
+
+  /* Type */
+  --font-body: 'DM Sans', Arial, sans-serif;
+  --font-display: 'Manrope', Arial, sans-serif;
+  --font-serif: Georgia, serif;
+
+  /* Layout */
+  --wrap: 1200px;
+  --gutter: 24px;
+  --header-h: 80px;
+  --section-y: 64px;
+  --step: 8px;
+}
+
+@media (min-width: 800px) {
+  :root {
+    --gutter: 48px;
+    --header-h: 96px;
+    --section-y: 120px;
+  }
+}

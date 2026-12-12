@@ -1,0 +1,22 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '../lib/images';
+interface Item { image: string; alt: string; caption?: string }
+interface Props { items: Item[]; label: string; wide?: boolean }
+const { items, label, wide = false } = Astro.props;
+const resolved = items.map((i) => ({ ...i, meta: resolveImage(i.image) })).filter((i) => i.meta);
+---
+{resolved.length > 0 && (
+  <ul class:list={['gallery', wide && 'gallery--wide']} aria-label={label}>
+    {resolved.map((i) => (
+      <li class={wide ? 'shot' : undefined}>
+        <div class={wide ? 'shot__frame' : undefined}>
+        <button type="button" data-lightbox data-full={i.meta!.src} data-caption={i.caption ?? i.alt} aria-label={`Enlarge: ${i.alt}`}>
+          <Picture src={i.meta!} formats={['avif', 'webp']} widths={wide ? [600, 900, 1200, 1774] : [400, 700, 1000]} sizes={wide ? '(min-width: 800px) 540px, 100vw' : '(min-width: 700px) 380px, 50vw'} alt={i.alt} loading="lazy" />
+        </button>
+        </div>
+        {wide && i.caption && <p class="shot__cap">{i.caption}</p>}
+      </li>
+    ))}
+  </ul>
+)}

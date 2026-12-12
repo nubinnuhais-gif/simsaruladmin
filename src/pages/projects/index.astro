@@ -1,0 +1,31 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Cta from '../../components/Cta.astro';
+import home from '../../content/pages/home.json';
+import { absolute } from '../../lib/site';
+
+const projects = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: absolute('/') },
+    { '@type': 'ListItem', position: 2, name: 'Projects', item: absolute('/projects/') },
+  ],
+}];
+---
+<BaseLayout title="Projects — Simsarul Haq" description="Campaign concepts, a workflow platform and a personal film by Simsarul Haq, each told from first idea to finished piece." path="/projects/" jsonLd={jsonLd}>
+  <section class="page-hero wrap">
+    <div class="eyebrow"><span>SELECTED WORK</span><span>{String(projects.length).padStart(2, '0')} PROJECTS</span></div>
+    <h1>My <em>projects.</em></h1>
+    <p>Campaigns and stories I’ve shaped, from the first idea to the finished piece. Open a project to see the full story.</p>
+  </section>
+  <section class="wrap" style="padding-bottom: 90px">
+    <div class="work-grid">
+      {projects.map((p, i) => <ProjectCard project={p} index={i} cta={home.cardLink} level="h2" />)}
+    </div>
+  </section>
+  <Cta />
+</BaseLayout>

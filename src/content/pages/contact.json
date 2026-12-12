@@ -1,0 +1,19 @@
+{
+  "title": "Contact — Simsarul Haq",
+  "description": "Get in touch with Simsarul Haq about marketing and creative roles in Dubai.",
+  "eyebrow": "WHAT’S NEXT",
+  "headline": "Good stories begin with a conversation.",
+  "intro": "I’m interested in marketing opportunities at creative agencies that value original thinking, storytelling, and thoughtful execution. Tell me what you’re working on.",
+  "based": "Based in Dubai, UAE",
+  "labels": {
+    "name": "Name",
+    "email": "Email",
+    "company": "Company (optional)",
+    "message": "Message",
+    "send": "Send message",
+    "sending": "Sending…"
+  },
+  "success": "Thank you. Your message is on its way, and I’ll reply within two working days.",
+  "error": "Something went wrong and your message wasn’t sent. Please email me directly instead.",
+  "elsewhere": "Elsewhere"
+}

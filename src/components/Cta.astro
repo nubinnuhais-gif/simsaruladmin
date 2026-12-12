@@ -1,0 +1,15 @@
+---
+import home from '../content/pages/home.json';
+import { settings, mailto } from '../lib/site';
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+---
+<section class="cta wrap"><div class="cta__in">
+  <span class="eyebrow">{home.ctaEyebrow}</span>
+  <h2>{home.ctaHeading}</h2>
+  <p>{home.ctaText}</p>
+  <div class="cta-buttons">
+    {settings.email && <a class="pill pill--solid" href={mailto(settings.email)}>{home.ctaEmail}</a>}
+    {settings.linkedin && <a class="pill pill--solid" href={settings.linkedin} {...ext}>{home.ctaLinkedin}</a>}
+    <a class={settings.email || settings.linkedin ? 'pill' : 'pill pill--solid'} href="/contact/">{home.ctaContact}</a>
+  </div>
+</div></section>

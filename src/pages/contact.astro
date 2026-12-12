@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ContactForm from '../components/ContactForm.astro';
+import contact from '../content/pages/contact.json';
+import { settings, mailto, absolute } from '../lib/site';
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const crumbs = [{
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: absolute('/') },
+    { '@type': 'ListItem', position: 2, name: 'Contact', item: absolute('/contact/') },
+  ],
+}];
+---
+<BaseLayout title={contact.title} description={contact.description} path="/contact/" jsonLd={crumbs}>
+  <section class="section wrap" style="padding-top: 56px; padding-bottom: 90px">
+    <div class="contact-grid">
+      <div>
+        <span class="eyebrow">{contact.eyebrow}</span>
+        <h1 style="font-size: clamp(40px, 6vw, 72px); font-weight: 500; letter-spacing: -3px; line-height: 1.1; margin: 25px 0">{contact.headline}</h1>
+        <p class="muted" style="font-size: 18px; max-width: 520px">{contact.intro}</p>
+        <ul class="contact-routes">
+          {settings.email && <li><span class="k">Email</span><a href={mailto(settings.email)}>{settings.email}</a></li>}
+          {settings.linkedin && <li><span class="k">LinkedIn</span><a href={settings.linkedin} {...ext}>LinkedIn profile</a></li>}
+          {settings.whatsapp && <li><span class="k">WhatsApp</span><a href={`https://wa.me/${settings.whatsapp.replace(/\D/g, '')}`} {...ext}>{settings.whatsapp}</a></li>}
+          <li><span class="k">Location</span><span>{contact.based}</span></li>
+          <li>
+            <span class="k">{contact.elsewhere}</span>
+            <span>
+              <a href={settings.instagram} {...ext}>Instagram</a> · <a href={settings.pinterest} {...ext}>Pinterest</a> · <a href={settings.rosebud} {...ext}>Rosebud Studios</a>
+            </span>
+          </li>
+        </ul>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</BaseLayout>

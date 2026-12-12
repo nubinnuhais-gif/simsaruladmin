@@ -1,0 +1,32 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '../lib/images';
+import { formatDate, type Post } from '../lib/blog';
+interface Props { post: Post; cta?: string }
+const { post, cta = 'Read post' } = Astro.props;
+const d = post.data;
+const img = resolveImage(d.cover);
+---
+<a class="card reveal" href={`/blog/${post.id}/`}>
+  <div class="card__media">
+    {img ? (
+      <div class="cover cover--img">
+        <Picture src={img} formats={['avif', 'webp']} widths={[600, 900, 1400]} sizes="(min-width: 900px) 560px, 100vw" alt={d.coverAlt ?? ''} loading="lazy" />
+      </div>
+    ) : (
+      <div class="cover cover--ink" role="img" aria-label={d.title}>
+        <div class="cover__inner">
+          <div class="cover__row cover__row--top"><span>Blog</span><span>{d.date.getUTCFullYear()}</span></div>
+          <p class="cover__title">{d.title}</p>
+          <div class="cover__row cover__row--bottom"><span>{d.tags.slice(0, 2).join(' & ')}</span><span>Simsarul Haq</span></div>
+        </div>
+      </div>
+    )}
+  </div>
+  <div class="card__body">
+    <p class="card__meta eyebrow"><span><time datetime={d.date.toISOString().slice(0, 10)}>{formatDate(d.date)}</time></span>{d.draft && <span class="muted">Draft</span>}</p>
+    <h2>{d.title}</h2>
+    <p class="card__summary">{d.summary}</p>
+    <span class="card__more">{cta}</span>
+  </div>
+</a>

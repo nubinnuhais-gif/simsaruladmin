@@ -1,0 +1,18 @@
+---
+import Cover from './Cover.astro';
+import type { CollectionEntry } from 'astro:content';
+interface Props { project: CollectionEntry<'work'>; index: number; cta: string; level?: 'h2' | 'h3' }
+const { project, index, cta, level = 'h3' } = Astro.props;
+const Heading = level;
+const d = project.data;
+const num = String(index + 1).padStart(2, '0');
+---
+<a class="card reveal" href={`/projects/${project.id}/`}>
+  <div class="card__media"><Cover project={project} sizes="(min-width: 900px) 560px, 100vw" /></div>
+  <div class="card__body">
+    <p class="card__meta eyebrow"><span>{num} / {d.category}</span><span class="muted">{d.client}</span></p>
+    <Heading>{d.title}</Heading>
+    <p class="card__summary">{d.summary}</p>
+    <span class="card__more">{cta}</span>
+  </div>
+</a>

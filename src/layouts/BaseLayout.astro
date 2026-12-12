@@ -1,0 +1,144 @@
+---
+import '@fontsource/dm-sans/latin-400.css';
+import '@fontsource/dm-sans/latin-500.css';
+import '@fontsource/dm-sans/latin-700.css';
+import '@fontsource/manrope/latin-400.css';
+import '@fontsource/manrope/latin-500.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/components.css';
+import dmSans400 from '@fontsource/dm-sans/files/dm-sans-latin-400-normal.woff2?url';
+import manrope500 from '@fontsource/manrope/files/manrope-latin-500-normal.woff2?url';
+import SEO from '../components/SEO.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  path: string;
+  image?: string;
+  type?: 'website' | 'article';
+  home?: boolean;
+  jsonLd?: object[];
+}
+const { title, description, path, image, type, home = false, jsonLd } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#183be8" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href={dmSans400} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={manrope500} as="font" type="font/woff2" crossorigin />
+    <SEO title={title} description={description} path={path} image={image} type={type} jsonLd={jsonLd} />
+  </head>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header home={home} />
+    <main id="main" class={home ? undefined : 'page-top'}>
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      const header = document.querySelector<HTMLElement>('[data-site-header]');
+      const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+      const onScroll = () => header?.classList.toggle('scrolled', window.scrollY > 24);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      btn?.addEventListener('click', () => {
+        const open = header!.classList.toggle('menu-open');
+        btn.setAttribute('aria-expanded', String(open));
+        btn.textContent = open ? 'Close' : 'Menu';
+      });
+      document.querySelectorAll('#site-nav a').forEach((a) =>
+        a.addEventListener('click', () => {
+          header?.classList.remove('menu-open');
+          btn?.setAttribute('aria-expanded', 'false');
+          if (btn) btn.textContent = 'Menu';
+        }),
+      );
+
+      // Click-to-load video: no YouTube code loads until the visitor presses play.
+      document.querySelectorAll<HTMLElement>('[data-video]').forEach((box) => {
+        box.querySelector('button')?.addEventListener('click', () => {
+          const f = document.createElement('iframe');
+          f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.video}?autoplay=1&rel=0`;
+          f.title = box.dataset.title ?? 'Video';
+          f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+          f.allowFullscreen = true;
+          box.replaceChildren(f);
+          f.focus();
+        });
+      });
+
+      // Gallery lightbox (native <dialog>: Escape closes, focus is trapped by the browser).
+      const items = Array.from(document.querySelectorAll<HTMLElement>('[data-lightbox]'));
+      if (items.length) {
+        const dlg = document.createElement('dialog');
+        dlg.className = 'lightbox';
+        dlg.setAttribute('aria-label', 'Image viewer');
+        dlg.innerHTML =
+          '<div class="lightbox__inner"><img class="lightbox__img" alt=""><p class="lightbox__cap"></p>' +
+          '<button class="lb-close" type="button" aria-label="Close">×</button>' +
+          '<button class="lb-prev" type="button" aria-label="Previous image">‹</button>' +
+          '<button class="lb-next" type="button" aria-label="Next image">›</button></div>';
+        document.body.append(dlg);
+        const img = dlg.querySelector<HTMLImageElement>('.lightbox__img')!;
+        const cap = dlg.querySelector<HTMLElement>('.lightbox__cap')!;
+        let i = 0;
+        const show = (n: number) => {
+          i = (n + items.length) % items.length;
+          img.src = items[i].dataset.full ?? '';
+          img.alt = items[i].dataset.caption ?? '';
+          cap.textContent = items[i].dataset.caption ?? '';
+        };
+        items.forEach((el, n) => el.addEventListener('click', () => { show(n); dlg.showModal(); }));
+        dlg.querySelector('.lb-close')!.addEventListener('click', () => dlg.close());
+        dlg.querySelector('.lb-prev')!.addEventListener('click', () => show(i - 1));
+        dlg.querySelector('.lb-next')!.addEventListener('click', () => show(i + 1));
+        dlg.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft') show(i - 1);
+          if (e.key === 'ArrowRight') show(i + 1);
+        });
+        dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      }
+
+      // Contact form
+      const form = document.querySelector<HTMLFormElement>('#contact-form');
+      if (form) {
+        const status = form.querySelector<HTMLElement>('.form-status')!;
+        const submit = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+        const setErr = (name: string, msg: string) => {
+          const el = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+          if (el) el.textContent = msg;
+        };
+        form.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const data = Object.fromEntries(new FormData(form)) as Record<string, string>;
+          let bad = false;
+          setErr('name', ''); setErr('email', ''); setErr('message', '');
+          if (!data.name?.trim()) { setErr('name', 'Please enter your name.'); bad = true; }
+          if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(data.email ?? '')) { setErr('email', 'Please enter a valid email address.'); bad = true; }
+          if (!data.message?.trim()) { setErr('message', 'Please write a short message.'); bad = true; }
+          if (bad) return;
+          submit.disabled = true; submit.textContent = form.dataset.sending ?? '';
+          status.hidden = true; status.className = 'form-status';
+          try {
+            const r = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+            if (!r.ok) throw new Error(String(r.status));
+            status.textContent = form.dataset.ok ?? ''; status.classList.add('ok'); form.reset();
+          } catch {
+            status.textContent = form.dataset.err ?? ''; status.classList.add('err');
+          }
+          status.hidden = false; submit.disabled = false; submit.textContent = form.dataset.send ?? '';
+        });
+      }
+    </script>
+  </body>
+</html>

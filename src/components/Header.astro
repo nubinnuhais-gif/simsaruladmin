@@ -1,0 +1,26 @@
+---
+import { settings } from '../lib/site';
+import { getPosts } from '../lib/blog';
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const path = Astro.url.pathname;
+const is = (p: string) => (p === '/' ? path === '/' : path.startsWith(p));
+const links = [
+  { href: '/projects/', label: settings.nav.work },
+  { href: '/creative/', label: settings.nav.creative },
+  { href: '/about/', label: settings.nav.about },
+  // The Blog link appears once there is at least one post to read.
+  ...((await getPosts()).length ? [{ href: '/blog/', label: settings.nav.blog }] : []),
+];
+---
+<header class="site-header" data-site-header {...(home ? { 'data-home': '' } : {})}>
+  <div class="site-header__inner">
+    <a class="wordmark" href="/" aria-label="Simsarul Haq, home">SIMSARUL HAQ<span class="brand-dot">*</span></a>
+    <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+      {links.map((l) => <a href={l.href} aria-current={is(l.href) ? 'page' : undefined}>{l.label}</a>)}
+      <a class="nav-cta" href="/contact/">{settings.nav.cta}</a>
+    </nav>
+    <a class="header-cta" href="/contact/">{settings.nav.cta}</a>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="site-nav" data-menu-btn>Menu</button>
+  </div>
+</header>

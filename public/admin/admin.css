@@ -1,0 +1,142 @@
+/* Makes the content manager look like simsarulhaq.com: same fonts, colours, lines and pill buttons.
+   Decap's own class names end in a readable part (e.g. "...-AppHeader"), which is what these rules match. */
+@import url(fonts.css);
+
+:root {
+  --blue: #183be8; --blue-dark: #1028ae; --ink: #171819; --paper: #f7f7f4; --line: #d9d9d3;
+  --black: #050505; --lime: #d7ef93; --muted: #555; --focus: #e89127;
+  --font-body: 'DM Sans', Arial, sans-serif; --font-display: 'Manrope', Arial, sans-serif;
+}
+
+/* ---- Base ---- */
+body, button, input, textarea, select, h1, h2, h3, h4, h5, h6, p { font-family: var(--font-body) !important; }
+body { background-color: var(--paper) !important; color: var(--muted) !important; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5, h6, p { color: var(--ink); }
+:focus-visible { outline: 3px solid var(--focus) !important; outline-offset: 2px; }
+::selection { background: var(--blue); color: #fff; }
+
+/* ---- Sign-in page (our own form, shown before the content manager loads) ---- */
+body { margin: 0; }
+.login, .login * { box-sizing: border-box; }
+.login { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--paper); }
+.login[hidden] { display: none; }
+.login__card { width: 100%; max-width: 420px; display: grid; gap: 22px; }
+.login__logo { display: block; }
+.login__eyebrow { margin: 26px 0 0; font-size: 11px !important; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--blue) !important; }
+.login h1 { font-family: var(--font-display) !important; font-size: 64px; font-weight: 500; letter-spacing: -.07em; line-height: 1.06; margin: 0 0 10px; color: var(--ink); }
+.login h1 em { font-family: Georgia, serif; font-weight: 400; font-style: italic; color: var(--blue); letter-spacing: -.085em; }
+.login__field label { display: block; font-size: 14px; font-weight: 500; margin-bottom: 8px; color: var(--ink); }
+.login__field input { width: 100%; font-size: 16px; color: var(--ink); background: #fff; border: 1px solid #b9b9b1; border-radius: 6px; padding: 14px 16px; min-height: 48px; }
+.login__field input:focus { border-color: var(--blue); outline: none; }
+.login__error { margin: 0; padding: 14px 16px; border-radius: 6px; background: #fbe4e1; color: #8c1d18 !important; font-size: 15px !important; }
+.login__error[hidden] { display: none; }
+.login__button { min-height: 48px; border: 1px solid var(--blue); border-radius: 50px; padding: 12px 26px; font-size: 14px; background: var(--blue); color: #fff; cursor: pointer; transition: background .2s, border-color .2s; }
+.login__button:hover { background: var(--blue-dark); border-color: var(--blue-dark); }
+.login__button[disabled] { opacity: .6; cursor: progress; background: var(--blue) !important; color: #fff !important; }
+.login__back { font-size: 14px; color: var(--muted); justify-self: start; border-bottom: 1px solid #999; padding: 8px 0 4px; text-decoration: none; }
+.login__back:hover { color: var(--blue); border-color: var(--blue); }
+
+/* ---- Decap's own sign-in page (only seen for a moment, if at all) ---- */
+section[class*="StyledAuthenticationPage"] { background: var(--paper); gap: 36px !important; }
+[class*="CustomIconWrapper"] { width: 280px !important; margin-bottom: 0 !important; }
+[class*="CustomIconWrapper"] img { width: 100%; height: auto; }
+[class*="NetlifyCreditIcon"] { display: none !important; }
+
+/* ---- Top bar ---- */
+header[class*="AppHeader"] { background-color: var(--paper) !important; box-shadow: none !important; border-bottom: 1px solid var(--line); }
+[class*="AppHeaderContent"] { max-width: 1296px !important; padding: 0 24px !important; }
+[class*="AppHeaderLogo"] img { padding: 12px 24px 12px 0 !important; max-height: 58px !important; }
+[class*="AppHeaderButton"], [class*="AppHeaderNavLink"] {
+  color: var(--ink) !important; font-size: 14px !important; font-weight: 400 !important; border-radius: 0 !important;
+  border-bottom: 1px solid transparent !important;
+}
+[class*="AppHeaderButton"] span, [class*="AppHeaderNavLink"] span { color: inherit !important; }
+[class*="AppHeaderButton"]:hover, [class*="AppHeaderNavLink"]:hover,
+[class*="AppHeaderNavLink"][aria-current="page"] { color: var(--blue) !important; }
+[class*="AppHeaderNavLink"][aria-current="page"] { border-bottom-color: var(--blue) !important; }
+[class*="AppHeaderSiteLink"] { color: var(--ink) !important; font-size: 14px !important; }
+[class*="AppHeaderSiteLink"]:hover { color: var(--blue) !important; }
+
+/* ---- Buttons: pills, blue for the main action ---- */
+[class*="-button"]:not([class*="AppHeaderButton"]), [class*="ToolbarButton"], [class*="LoginButton"], [class*="UploadButton"] {
+  border-radius: 50px !important; box-shadow: none !important; font-family: var(--font-body) !important;
+  transition: background .2s, color .2s, border-color .2s;
+}
+[class*="-gray"]:not([class*="grayText"]), [class*="-teal"], [class*="PublishButton"], [class*="LoginButton"],
+[class*="StyledButtonPrimary"] {
+  background-color: var(--blue) !important; color: #fff !important;
+}
+[class*="-gray"]:not([class*="grayText"]):hover, [class*="-teal"]:hover, [class*="PublishButton"]:hover,
+[class*="LoginButton"]:hover, [class*="StyledButtonPrimary"]:hover { background-color: var(--blue-dark) !important; }
+[class*="-lightBlue"], [class*="-lightTeal"] {
+  background-color: transparent !important; color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--ink) !important;
+}
+[class*="-lightBlue"]:hover, [class*="-lightTeal"]:hover { background-color: var(--ink) !important; color: #fff !important; }
+[class*="-lightRed"] { background-color: transparent !important; color: #b3261e !important; box-shadow: inset 0 0 0 1px #b3261e !important; }
+[class*="-lightRed"]:hover { background-color: #b3261e !important; color: #fff !important; }
+[class*="-disabled"], button[disabled] { background-color: #e6e6e0 !important; color: #8a8a84 !important; box-shadow: none !important; }
+[class*="LoginButton"] { height: 48px !important; line-height: 48px !important; padding: 0 26px !important; font-size: 14px; }
+[class*="CollectionTopNewButton"] { padding: 0 26px !important; }
+
+/* ---- Panels: flat, ruled, no shadows ---- */
+[class*="-card"]:not([class*="cardTopHeading"]):not([class*="cardTopDescription"]),
+li[class*="ListCard"], li[class*="GridCard"], aside[class*="SidebarContainer"], [class*="CollectionTopContainer"] {
+  border-radius: 0 !important; box-shadow: none !important; border: 1px solid var(--line); background-color: #fff;
+}
+li[class*="ListCard"] { margin-bottom: -1px !important; }
+[class*="ListCardLink"]:hover, [class*="GridCardLink"]:hover { background-color: var(--paper) !important; }
+[class*="ListCardTitle"], [class*="CardHeading"] { color: var(--ink) !important; font-weight: 500 !important; letter-spacing: -.2px; }
+[class*="CollectionTopHeading"], [class*="cardTopHeading"] {
+  font-family: var(--font-display) !important; font-size: 34px !important; font-weight: 500 !important;
+  letter-spacing: -.05em !important; line-height: 1.15 !important; color: var(--ink) !important;
+}
+[class*="SidebarHeading"] {
+  font-family: var(--font-body) !important; font-size: 11px !important; font-weight: 700 !important;
+  letter-spacing: 1.2px !important; text-transform: uppercase; color: var(--blue) !important;
+}
+[class*="CollectionTopDescription"], [class*="cardTopDescription"] { color: var(--muted) !important; }
+
+/* ---- Side menu ---- */
+[class*="SidebarNavLink"], [class*="TreeNavLink"] { color: var(--ink) !important; font-weight: 400 !important; font-size: 15px !important; border-left-color: transparent !important; }
+[class*="SidebarNavLink"] span, [class*="TreeNavLink"] span { color: inherit !important; }
+[class*="SidebarNavLink"]:hover, [class*="TreeNavLink"]:hover,
+[class*="SidebarNavLink"][aria-current="page"], [class*="TreeNavLink"][aria-current="page"] {
+  color: var(--blue) !important; background-color: rgba(24, 59, 232, .06) !important; border-left-color: var(--blue) !important;
+}
+[class*="SearchInput"] { background-color: #fff !important; border: 1px solid #b9b9b1 !important; border-radius: 50px !important; padding-left: 34px !important; }
+[class*="SearchInput"]:focus { border-color: var(--blue) !important; box-shadow: none !important; }
+[class*="ViewControlsButton"], [class*="viewControlsText"] { color: var(--muted) !important; }
+
+/* ---- Editor ---- */
+[class*="ToolbarContainer"] { box-shadow: none !important; border-bottom: 1px solid var(--line); }
+[class*="ToolbarSectionBackLink"] { border-right-color: var(--line) !important; }
+[class*="BackCollection"] { color: var(--ink) !important; font-weight: 500 !important; }
+[class*="ControlPaneContainer"] { font-family: var(--font-body); }
+label[class*="FieldLabel"], [class*="-fieldLabel"] {
+  background-color: transparent !important; color: var(--blue) !important; padding: 0 0 6px !important;
+  font-size: 11px !important; font-weight: 700 !important; letter-spacing: 1.2px !important; text-transform: uppercase;
+}
+label[class*="FieldLabel"]::before, label[class*="FieldLabel"]::after { display: none !important; }
+[class*="ControlHint"] { color: var(--muted) !important; font-size: 13px !important; }
+[class*="ControlContainer"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[class*="ControlContainer"] textarea, [class*="ControlContainer"] select {
+  border: 1px solid #b9b9b1 !important; border-radius: 6px !important; color: var(--ink) !important;
+  font-family: var(--font-body) !important; box-shadow: none !important;
+}
+[class*="ControlContainer"] input:focus, [class*="ControlContainer"] textarea:focus, [class*="ControlContainer"] select:focus {
+  border-color: var(--blue) !important; outline: none !important;
+}
+[class*="DateTimeControl"] input { border: 0 !important; padding: 0 !important; }
+[class*="TopBarContainer"], [class*="StyledListItemTopBar"], [class*="objectWidgetTopBarContainer"] { background-color: #ecece6 !important; color: var(--ink) !important; }
+[class*="FieldActionButton"], [class*="LocaleButton"] { background: #ecece6 !important; color: var(--ink) !important; }
+[class*="ToggleBackground"] { background-color: #b9b9b1 !important; }
+[class*="ToggleHandle"] { background-color: var(--blue) !important; box-shadow: none !important; }
+[class*="EditorControlBar"] { border-bottom: 1px solid var(--line); }
+[class*="StyledSplitPane"] .Resizer, .Resizer.vertical { border-color: var(--line) !important; }
+
+/* ---- Media library and dialogs ---- */
+[class*="StyledModal"] { border-radius: 0 !important; box-shadow: 0 24px 60px rgba(5, 5, 5, .25) !important; }
+[class*="LibraryTitle"] { font-family: var(--font-display) !important; font-weight: 500 !important; letter-spacing: -.04em !important; color: var(--ink) !important; }
+[class*="DropdownList"], [class*="-dropdownList"] { border-radius: 0 !important; box-shadow: 0 12px 28px rgba(5, 5, 5, .14) !important; border: 1px solid var(--line); }
+[class*="StyledMenuItem"]:hover, [class*="-dropdownItem"]:hover { color: var(--blue) !important; background-color: rgba(24, 59, 232, .06) !important; }
+[class*="-badge"], [class*="backgroundBadge"] { border-radius: 50px !important; }

@@ -1,0 +1,18 @@
+# /etc/systemd/system/decap-oauth.service
+[Unit]
+Description=GitHub OAuth helper for the Decap CMS admin
+After=network.target
+
+[Service]
+User=contactapi
+WorkingDirectory=/opt/decap-oauth
+EnvironmentFile=/etc/decap-oauth.env
+ExecStart=/usr/bin/node /opt/decap-oauth/server.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,116 @@
+---
+import { getCollection } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import Cta from '../components/Cta.astro';
+import Gallery from '../components/Gallery.astro';
+import Testimonials from '../components/Testimonials.astro';
+import heroImg from '../assets/images/hero-portrait.jpg';
+import home from '../content/pages/home.json';
+import film from '../content/creative/film.json';
+import photography from '../content/creative/photography.json';
+import illustration from '../content/creative/illustration.json';
+import { settings, absolute } from '../lib/site';
+
+const all = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const featured = all.filter((p) => p.data.featured).slice(0, 3);
+const thumbs = [...photography.gallery, ...illustration.gallery].slice(0, 4);
+
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Simsarul Haq',
+  jobTitle: 'Media & Communication Coordinator',
+  worksFor: { '@type': 'Organization', name: 'CLT Academy' },
+  address: { '@type': 'PostalAddress', addressLocality: 'Dubai', addressCountry: 'AE' },
+  url: absolute('/'),
+  sameAs: [settings.linkedin, settings.instagram, settings.pinterest].filter(Boolean),
+};
+---
+<BaseLayout
+  title="Simsarul Haq — Creative Thinking & Brand Stories"
+  description={settings.defaultDescription}
+  path="/"
+  home
+  jsonLd={[person]}
+>
+  <div class="top">
+    <Picture
+      src={heroImg}
+      formats={['avif', 'webp']}
+      widths={[800, 1200, 1600, 2400]}
+      sizes="(min-width: 800px) 1600px, 100vw"
+      alt="Portrait of Simsarul Haq"
+      class="hero-portrait"
+      pictureAttributes={{ class: 'hero-portrait-pic' }}
+      loading="eager"
+      fetchpriority="high"
+    />
+    <section class="hero wrap" id="home">
+      <div class="eyebrow"><span>{home.eyebrow}</span><span>{home.location}</span></div>
+      <h1>{home.headlineLine1}<br />{home.headlineLine2} <em>{home.headlineEmphasis}</em><span class="hero-period">*</span></h1>
+      <div class="hero-bottom">
+        <p>{home.intro}</p>
+        <div class="hero-index">{home.roleTags.map((t) => <span>{t}</span>)}</div>
+        <div class="hero-buttons">
+          <a class="pill pill--light" href="/projects/">{home.primaryButton}</a>
+          {settings.cv && <a class="pill pill--light" href={settings.cv} download>{home.cvButton}</a>}
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="section wrap" id="work" style="padding-bottom: 80px">
+    <div class="section-heading"><h2>{home.workHeading}</h2><span>{home.workEyebrow}</span></div>
+    <div class="work-grid work-grid--featured">
+      {featured.map((p, i) => <ProjectCard project={p} index={i} cta={home.cardLink} />)}
+    </div>
+    <p class="section-foot"><a class="pill" href="/projects/">{home.workLink}</a></p>
+  </section>
+
+  <Testimonials />
+
+  <section class="wrap" style="padding-top: 20px; padding-bottom: 100px">
+    <div class="section-heading"><h2>{home.contributeHeading}</h2><span>{home.contributeEyebrow}</span></div>
+    <div class="approach-grid">
+      {home.contribute.map((b) => (
+        <article class="reveal"><span class="number">{b.number}</span><h3>{b.title}</h3><p>{b.text}</p></article>
+      ))}
+    </div>
+  </section>
+
+  <section class="section section--dark" id="creative">
+    <div class="wrap">
+      <div class="section-heading"><h2>{home.creativeHeading}</h2><span class="muted">{home.creativeEyebrow}</span></div>
+      <div class="film-layout">
+        <VideoEmbed id={film.video} title={film.videoTitle} poster={film.poster || undefined} label="Play film" />
+        <div class="film-copy">
+          <span class="eyebrow">{film.eyebrow}</span>
+          <h3>{film.title}</h3>
+          <p>{home.creativeText}</p>
+          <div class="film-links">
+            <a class="pill pill--light" href="/creative/">{home.creativeLink}</a>
+          </div>
+        </div>
+      </div>
+      <Gallery items={thumbs} label="Selected photography and illustration" />
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="about-grid">
+      <div>
+        <span class="eyebrow">{home.aboutEyebrow}</span>
+        <h2>{home.aboutHeading}</h2>
+      </div>
+      <div class="about-copy">
+        <p>{home.aboutText}</p>
+        <a class="pill" href="/about/">{home.aboutLink}</a>
+      </div>
+    </div>
+  </section>
+
+  <Cta />
+</BaseLayout>

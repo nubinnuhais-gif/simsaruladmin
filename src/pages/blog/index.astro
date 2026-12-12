@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import Cta from '../../components/Cta.astro';
+import { absolute, settings } from '../../lib/site';
+import { getPosts } from '../../lib/blog';
+
+const posts = await getPosts();
+const jsonLd = [{
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: absolute('/') },
+    { '@type': 'ListItem', position: 2, name: settings.nav.blog, item: absolute('/blog/') },
+  ],
+}];
+---
+<BaseLayout title={`${settings.nav.blog} — Simsarul Haq`} description="Notes on ideas, brand stories and creative work by Simsarul Haq." path="/blog/" jsonLd={jsonLd}>
+  <section class="page-hero wrap">
+    <div class="eyebrow"><span>NOTES</span><span>{String(posts.length).padStart(2, '0')} {posts.length === 1 ? 'POST' : 'POSTS'}</span></div>
+    <h1>The <em>blog.</em></h1>
+    <p>{posts.length ? 'Thoughts on ideas, stories and the work behind them.' : 'Nothing here yet. The first post is on its way.'}</p>
+  </section>
+  {posts.length > 0 && (
+    <section class="wrap" style="padding-bottom: 90px">
+      <div class="work-grid">
+        {posts.map((p) => <PostCard post={p} />)}
+      </div>
+    </section>
+  )}
+  <Cta />
+</BaseLayout>

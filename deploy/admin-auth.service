@@ -1,0 +1,18 @@
+# /etc/systemd/system/admin-auth.service
+[Unit]
+Description=Email and password sign-in for the simsarulhaq.com admin
+After=network.target
+
+[Service]
+User=contactapi
+WorkingDirectory=/opt/admin-auth
+EnvironmentFile=/etc/admin-auth.env
+ExecStart=/usr/bin/node /opt/admin-auth/server.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,348 @@
+# Decap CMS configuration for simsarulhaq.com. The admin is served at https://admin.simsarulhaq.com
+# Saving in the admin writes files into the GitHub repository, which triggers the deploy workflow.
+
+backend:
+  name: github
+  repo: nubinnuhais-gif/simsaruladmin
+  branch: main
+  # Sign-in is our own email and password page (public/admin/login.js + server/admin-auth), not GitHub's.
+
+# Lets you edit locally with `npm run cms` (decap-server) when the admin is opened on localhost.
+local_backend: true
+
+# Simple publishing: pressing Publish saves straight to the site (live after the rebuild, about 2 minutes).
+site_url: https://www.simsarulhaq.com
+display_url: https://www.simsarulhaq.com
+media_folder: src/assets/uploads
+public_folder: /src/assets/uploads
+locale: en
+logo:
+  src: logo.svg          # the site wordmark, in the top bar
+  show_in_header: true
+
+collections:
+  # ---------------------------------------------------------------- Case studies
+  - name: work
+    label: Projects
+    label_singular: Project
+    folder: src/content/work
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    summary: "{{order}} · {{title}} — {{client}} {{year}}"
+    sortable_fields: [order, year, title, featured]
+    fields:
+      # ---- Basics
+      - { label: "Basics: Title", name: title, widget: string }
+      - { label: "Basics: Client", name: client, widget: string, hint: "Use 'Personal project' for self-initiated work." }
+      - { label: "Basics: Year", name: year, widget: number, value_type: int, required: false, hint: "A fixed year, never 'last year'." }
+      - label: "Basics: Category"
+        name: category
+        widget: select
+        options: ["Brand storytelling", "Campaign", "Film", "Social", "Product & process", "Other"]
+      - { label: "Basics: Role", name: role, widget: list, hint: "One line each, e.g. Concept, Creative direction. At least one." }
+      - { label: "Basics: Tags", name: tags, widget: list, max: 5, required: false }
+      - { label: "Basics: Summary", name: summary, widget: text, pattern: ['^[\s\S]{1,160}$', "Required, 160 characters maximum"], hint: "One line for cards and the search-result description." }
+      - { label: "Basics: Campaign line", name: campaignLine, widget: string, required: false, hint: "Shown big on the typographic cover." }
+      # ---- Media
+      - { label: "Media: Cover image", name: cover, widget: image, required: false, hint: "16:9, 2400 px wide, under 5 MB. Leave empty to use the typographic cover." }
+      - { label: "Media: Cover image alt text", name: coverAlt, widget: string, required: false, hint: "Required whenever a cover image is set." }
+      - { label: "Media: Typographic cover colour", name: coverStyle, widget: select, options: ["blue", "ink", "lime"], default: blue }
+      - { label: "Media: Image style", name: mediaStyle, widget: select, options: ["photo", "screens"], default: photo, hint: "Choose screens for wide product screenshots: they are shown whole, never cropped." }
+      - { label: "Media: Gallery position", name: galleryAfter, widget: string, required: false, hint: "Optional: the heading of the extra section the gallery should follow (e.g. The platform). Empty = after all sections." }
+      - { label: "Media: Gallery heading", name: galleryHeading, widget: string, required: false, hint: "Defaults to Bringing it to life." }
+      - { label: "Media: Film (YouTube link or ID)", name: video, widget: string, required: false }
+      - label: "Media: Gallery"
+        name: gallery
+        widget: list
+        max: 12
+        required: false
+        fields:
+          - { label: Image, name: image, widget: image }
+          - { label: Alt text, name: alt, widget: string, hint: "Required: describe what the image shows." }
+          - { label: Caption, name: caption, widget: string, required: false }
+      # ---- Story
+      - { label: "Story: Format", name: format, widget: string, required: false }
+      - { label: "Story: Channels", name: channels, widget: string, required: false }
+      - { label: "Story: Opening paragraph (optional)", name: lead, widget: text, required: false, hint: "Shown under the title instead of the summary." }
+      - { label: "Story: The intention", name: intention, widget: markdown, required: false, minimal: true }
+      - { label: "Story: The insight", name: insight, widget: markdown, required: false, minimal: true }
+      - { label: "Story: The idea", name: idea, widget: markdown, required: false, minimal: true }
+      - label: "Story: Extra sections"
+        name: sections
+        widget: list
+        required: false
+        hint: "Free-form sections such as The challenge or The result."
+        fields:
+          - { label: Heading, name: heading, widget: string }
+          - { label: Text, name: body, widget: markdown, minimal: true }
+      - { label: "Story: My contribution", name: contribution, widget: markdown, required: false, minimal: true }
+      - { label: "Story: The thinking (one-line quote)", name: thinking, widget: string, required: false }
+      - label: "Story: Results"
+        name: results
+        widget: list
+        max: 4
+        required: false
+        fields:
+          - { label: Label, name: label, widget: string }
+          - { label: Value, name: value, widget: string }
+      - label: "Story: Credits"
+        name: credits
+        widget: list
+        required: false
+        fields:
+          - { label: Name, name: name, widget: string }
+          - { label: Role, name: role, widget: string }
+      # ---- Publishing
+      - { label: "Publishing: Featured on Home", name: featured, widget: boolean, default: false, hint: "Keep to three or fewer: only the first three show on Home." }
+      - { label: "Publishing: Order", name: order, widget: number, value_type: int, hint: "Lower numbers show first." }
+      - { label: "Publishing: Page title", name: seoTitle, widget: string, required: false }
+      - { label: "Publishing: Page description", name: seoDescription, widget: text, required: false }
+      - { label: "Publishing: Share image", name: shareImage, widget: image, required: false, hint: "1200 x 630. Defaults to the cover." }
+
+  # ---------------------------------------------------------------- Blog
+  - name: blog
+    label: Blog
+    label_singular: Blog post
+    folder: src/content/blog
+    create: true
+    extension: md
+    format: frontmatter
+    slug: "{{slug}}"
+    summary: "{{date}} · {{title}}"
+    sortable_fields: [date, title]
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, format: "YYYY-MM-DD", date_format: "YYYY-MM-DD", time_format: false }
+      - { label: Summary, name: summary, widget: text, pattern: ['^[\s\S]{1,160}$', "Required, 160 characters maximum"], hint: "One line for the blog list and the search-result description." }
+      - { label: Cover image, name: cover, widget: image, required: false, hint: "16:9, 2400 px wide, under 5 MB. Optional." }
+      - { label: Cover image alt text, name: coverAlt, widget: string, required: false, hint: "Describe the cover image. Needed whenever a cover is set." }
+      - { label: Tags, name: tags, widget: list, max: 5, required: false }
+      - { label: Article, name: body, widget: markdown }
+      - { label: Draft (hidden from the site), name: draft, widget: boolean, default: false, hint: "Switch on to keep the post off the live site while you work on it." }
+      - { label: "Publishing: Page title", name: seoTitle, widget: string, required: false }
+      - { label: "Publishing: Page description", name: seoDescription, widget: text, required: false }
+      - { label: "Publishing: Share image", name: shareImage, widget: image, required: false, hint: "1200 x 630. Defaults to the cover." }
+
+  # ---------------------------------------------------------------- Creative pursuits
+  - name: creative
+    label: Creative pursuits
+    files:
+      - label: Film
+        name: film
+        file: src/content/creative/film.json
+        format: json
+        fields:
+          - { label: Eyebrow, name: eyebrow, widget: string }
+          - { label: Title, name: title, widget: string }
+          - { label: Year, name: year, widget: number, value_type: int }
+          - { label: Description, name: description, widget: text }
+          - { label: Tags, name: tags, widget: list }
+          - { label: YouTube link or ID, name: video, widget: string }
+          - { label: Video title (for screen readers), name: videoTitle, widget: string }
+          - { label: Poster image, name: poster, widget: image, required: false }
+          - { label: Linked case study (slug), name: caseStudy, widget: string, required: false }
+          - { label: Case study button label, name: caseStudyLabel, widget: string }
+          - { label: YouTube link label, name: linkLabel, widget: string }
+          - { label: YouTube URL, name: linkUrl, widget: string }
+      - label: Photography
+        name: photography
+        file: src/content/creative/photography.json
+        format: json
+        fields: &gallery_fields
+          - { label: Eyebrow, name: eyebrow, widget: string }
+          - { label: Title, name: title, widget: string }
+          - { label: Intro, name: intro, widget: text }
+          - label: Gallery
+            name: gallery
+            widget: list
+            max: 12
+            required: false
+            fields:
+              - { label: Image, name: image, widget: image }
+              - { label: Alt text, name: alt, widget: string }
+              - { label: Caption, name: caption, widget: string, required: false }
+          - { label: Link label, name: linkLabel, widget: string }
+          - { label: Link URL, name: linkUrl, widget: string }
+      - label: Illustrations
+        name: illustration
+        file: src/content/creative/illustration.json
+        format: json
+        fields: *gallery_fields
+      - label: Rosebud Studios
+        name: rosebud
+        file: src/content/creative/rosebud.json
+        format: json
+        fields:
+          - { label: Eyebrow, name: eyebrow, widget: string }
+          - { label: Title, name: title, widget: string }
+          - { label: Description, name: description, widget: text }
+          - { label: Extra text (two sentences on what the studio makes), name: extra, widget: text, required: false }
+          - { label: Founding year, name: foundedYear, widget: string, required: false }
+          - label: Images
+            name: images
+            widget: list
+            max: 6
+            required: false
+            fields:
+              - { label: Image, name: image, widget: image }
+              - { label: Alt text, name: alt, widget: string }
+              - { label: Caption, name: caption, widget: string, required: false }
+          - { label: Link label, name: linkLabel, widget: string }
+          - { label: Link URL, name: linkUrl, widget: string }
+
+  # ---------------------------------------------------------------- Pages
+  - name: pages
+    label: Pages
+    files:
+      - label: Home
+        name: home
+        file: src/content/pages/home.json
+        format: json
+        fields:
+          - { label: Eyebrow, name: eyebrow, widget: string }
+          - { label: Location, name: location, widget: string }
+          - { label: Headline line 1, name: headlineLine1, widget: string }
+          - { label: Headline line 2, name: headlineLine2, widget: string }
+          - { label: Headline emphasis word, name: headlineEmphasis, widget: string }
+          - { label: Intro, name: intro, widget: text }
+          - { label: Role tags, name: roleTags, widget: list }
+          - { label: Primary button, name: primaryButton, widget: string }
+          - { label: CV button, name: cvButton, widget: string }
+          - { label: Projects heading, name: workHeading, widget: string }
+          - { label: Projects eyebrow, name: workEyebrow, widget: string }
+          - { label: See all projects label, name: workLink, widget: string }
+          - { label: Case study card link label, name: cardLink, widget: string }
+          - { label: Contribute eyebrow, name: contributeEyebrow, widget: string }
+          - { label: Contribute heading, name: contributeHeading, widget: string }
+          - label: How I contribute (three blocks)
+            name: contribute
+            widget: list
+            min: 3
+            max: 3
+            fields:
+              - { label: Number label, name: number, widget: string }
+              - { label: Title, name: title, widget: string }
+              - { label: Text, name: text, widget: text }
+          - { label: Creative eyebrow, name: creativeEyebrow, widget: string }
+          - { label: Creative heading, name: creativeHeading, widget: string }
+          - { label: Creative text, name: creativeText, widget: text }
+          - { label: Creative link label, name: creativeLink, widget: string }
+          - { label: About eyebrow, name: aboutEyebrow, widget: string }
+          - { label: About heading, name: aboutHeading, widget: string }
+          - { label: About text, name: aboutText, widget: text }
+          - { label: About link label, name: aboutLink, widget: string }
+          - { label: Closing eyebrow, name: ctaEyebrow, widget: string }
+          - { label: Closing heading, name: ctaHeading, widget: string }
+          - { label: Closing text, name: ctaText, widget: text }
+          - { label: Email button label, name: ctaEmail, widget: string }
+          - { label: LinkedIn button label, name: ctaLinkedin, widget: string }
+          - { label: Contact button label, name: ctaContact, widget: string }
+      - label: About
+        name: about
+        file: src/content/pages/about.json
+        format: json
+        fields:
+          - { label: Page title, name: title, widget: string }
+          - { label: Page description, name: description, widget: text }
+          - { label: Eyebrow, name: eyebrow, widget: string }
+          - { label: Headline line 1, name: headlineLine1, widget: string }
+          - { label: Headline line 2, name: headlineLine2, widget: string }
+          - { label: Bio paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: paragraph, widget: text } }
+          - { label: Portrait, name: portrait, widget: image, required: false }
+          - { label: Portrait alt text, name: portraitAlt, widget: string, required: false }
+          - { label: Experience heading, name: experienceHeading, widget: string }
+          - label: Experience
+            name: experience
+            widget: list
+            fields:
+              - { label: Role, name: role, widget: string }
+              - { label: Organisation, name: organisation, widget: string }
+              - { label: Place, name: place, widget: string, required: false }
+              - { label: Start, name: start, widget: string, required: false }
+              - { label: End, name: end, widget: string, required: false }
+          - { label: Skills heading, name: skillsHeading, widget: string }
+          - { label: Skills, name: skills, widget: list }
+          - { label: Tools heading, name: toolsHeading, widget: string }
+          - { label: Tools, name: tools, widget: list, required: false }
+          - { label: Education heading, name: educationHeading, widget: string }
+          - { label: Education, name: education, widget: text, required: false }
+          - { label: Languages heading, name: languagesHeading, widget: string }
+          - { label: Languages, name: languages, widget: string, required: false }
+          - { label: CV button label, name: cvButton, widget: string }
+      - label: Contact
+        name: contact
+        file: src/content/pages/contact.json
+        format: json
+        fields:
+          - { label: Page title, name: title, widget: string }
+          - { label: Page description, name: description, widget: text }
+          - { label: Eyebrow, name: eyebrow, widget: string }
+          - { label: Headline, name: headline, widget: string }
+          - { label: Intro, name: intro, widget: text }
+          - { label: Based in, name: based, widget: string }
+          - label: Form labels
+            name: labels
+            widget: object
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: Email, name: email, widget: string }
+              - { label: Company, name: company, widget: string }
+              - { label: Message, name: message, widget: string }
+              - { label: Send button, name: send, widget: string }
+              - { label: Sending state, name: sending, widget: string }
+          - { label: Success message, name: success, widget: text }
+          - { label: Error message, name: error, widget: text }
+          - { label: Elsewhere label, name: elsewhere, widget: string }
+
+      - label: Testimonials
+        name: testimonials
+        file: src/content/pages/testimonials.json
+        format: json
+        fields:
+          - { label: Eyebrow, name: eyebrow, widget: string }
+          - { label: Heading, name: heading, widget: string }
+          - label: Testimonials
+            name: items
+            widget: list
+            required: false
+            summary: "{{name}} — {{company}}"
+            hint: "Shown on Home under the featured projects. Leave empty to hide the section."
+            fields:
+              - { label: Quote, name: quote, widget: text }
+              - { label: Name, name: name, widget: string }
+              - { label: Role, name: role, widget: string, required: false }
+              - { label: Company, name: company, widget: string, required: false }
+              - { label: Photo, name: photo, widget: image, required: false, hint: "Square, at least 200 px." }
+
+  # ---------------------------------------------------------------- Site settings
+  - name: settings
+    label: Site settings
+    files:
+      - label: Site settings
+        name: settings
+        file: src/content/pages/settings.json
+        format: json
+        fields:
+          - { label: Site title, name: siteTitle, widget: string }
+          - { label: Tagline, name: tagline, widget: string }
+          - { label: Default meta description, name: defaultDescription, widget: text }
+          - label: Navigation labels
+            name: nav
+            widget: object
+            fields:
+              - { label: Projects, name: work, widget: string }
+              - { label: Creative, name: creative, widget: string }
+              - { label: About, name: about, widget: string }
+              - { label: Blog, name: blog, widget: string, hint: "The Blog link appears once at least one post is published." }
+              - { label: Header button, name: cta, widget: string }
+          - { label: Email, name: email, widget: string, required: false }
+          - { label: LinkedIn URL, name: linkedin, widget: string, required: false }
+          - { label: WhatsApp number (with country code), name: whatsapp, widget: string, required: false }
+          - { label: Instagram URL, name: instagram, widget: string }
+          - { label: Pinterest URL, name: pinterest, widget: string }
+          - { label: Rosebud Studios URL, name: rosebud, widget: string }
+          - { label: CV file path (e.g. /cv/simsarul-haq-cv.pdf), name: cv, widget: string, required: false, hint: "Upload the PDF to public/cv/ then enter its path here. Leave empty to hide the CV buttons." }
+          - { label: Footer text, name: footerText, widget: string }
+          - { label: Copyright line, name: copyright, widget: string }

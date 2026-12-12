@@ -1,0 +1,9 @@
+---
+import Gallery from './Gallery.astro';
+interface Props { items: any[]; heading?: string; title: string; screens?: boolean }
+const { items, heading, title, screens = false } = Astro.props;
+---
+<section class:list={['cs-block', 'cs-gallery', screens && 'cs-block--stack']}>
+  <h2>{heading ?? 'Bringing it to life'}</h2>
+  <div><Gallery items={items} label={`${title} gallery`} wide={screens} /></div>
+</section>

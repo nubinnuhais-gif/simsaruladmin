@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import data from '../content/pages/testimonials.json';
+import { resolveImage } from '../lib/images';
+
+interface Testimonial { quote: string; name: string; role?: string; company?: string; photo?: string }
+const items = (data.items as Testimonial[]).filter((t) => t.quote && t.name);
+---
+{items.length > 0 && (
+  <section class="wrap testimonials">
+    <div class="section-heading"><h2>{data.heading}</h2><span>{data.eyebrow}</span></div>
+    <div class="testimonial-grid">
+      {items.map((t) => {
+        const photo = resolveImage(t.photo);
+        const by = [t.role, t.company].filter(Boolean).join(', ');
+        return (
+          <figure class="testimonial reveal">
+            <blockquote><p>{t.quote}</p></blockquote>
+            <figcaption>
+              {photo && <Image src={photo} width={96} height={96} alt="" loading="lazy" />}
+              <span><strong>{t.name}</strong>{by && <span>{by}</span>}</span>
+            </figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  </section>
+)}

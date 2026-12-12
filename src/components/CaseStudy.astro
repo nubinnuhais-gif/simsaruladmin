@@ -1,0 +1,89 @@
+---
+import Cover from './Cover.astro';
+import VideoEmbed from './VideoEmbed.astro';
+import GalleryBlock from './GalleryBlock.astro';
+import { md } from '../lib/site';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { project: CollectionEntry<'work'>; index: number; eager?: boolean; next?: CollectionEntry<'work'> }
+const { project, index, eager = true, next } = Astro.props;
+const Title = 'h1';
+const d = project.data;
+const num = String(index + 1).padStart(2, '0');
+
+const facts = [
+  ['Client', d.client],
+  d.year ? ['Year', String(d.year)] : null,
+  ['Role', d.role.join(', ')],
+  d.format ? ['Format', d.format] : null,
+  d.channels ? ['Channels', d.channels] : null,
+].filter(Boolean) as string[][];
+
+const galleryHere = d.gallery.length > 0;
+const galleryPlaced = !!d.galleryAfter && d.sections.some((x) => x.heading === d.galleryAfter);
+const screens = d.mediaStyle === 'screens';
+---
+<article class="project" id={project.id} aria-labelledby={`${project.id}-title`}>
+    <header class="cs-head">
+      <a class="back-link" href="/projects/">← All projects</a>
+      <p class="eyebrow"><span class="number">{num} / {d.category}</span></p>
+      <Title class="cs-title" id={`${project.id}-title`}>{d.title}</Title>
+      <p class="lede">{d.lead ?? d.summary}</p>
+    </header>
+
+    <div class="cs-hero">
+      {d.video ? <VideoEmbed id={d.video} title={`${d.title}: video`} label="Play film" /> : <Cover project={project} eager={eager} />}
+    </div>
+
+    <dl class="fact-strip">
+      {facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+    </dl>
+
+    {d.intention && (
+      <section class="cs-block"><h2>The intention</h2><div class="prose" set:html={md(d.intention)} /></section>
+    )}
+    {d.insight && (
+      <section class="cs-block"><h2>The insight</h2><div class="prose" set:html={md(d.insight)} /></section>
+    )}
+    {d.idea && (
+      <section class="cs-block">
+        <h2>The idea</h2>
+        <div>
+          {d.campaignLine && ['Brand storytelling', 'Campaign', 'Social'].includes(d.category) && <p class="pullquote" style="margin-bottom:18px"><strong>{d.campaignLine}</strong></p>}
+          <div class="prose" set:html={md(d.idea)} />
+        </div>
+      </section>
+    )}
+    {d.sections.map((s) => (
+      <>
+        <section class="cs-block"><h2>{s.heading}</h2><div class="prose" set:html={md(s.body)} /></section>
+        {galleryHere && d.galleryAfter === s.heading && <GalleryBlock items={d.gallery} heading={d.galleryHeading} title={d.title} screens={screens} />}
+      </>
+    ))}
+    {galleryHere && !galleryPlaced && <GalleryBlock items={d.gallery} heading={d.galleryHeading} title={d.title} screens={screens} />}
+    {d.contribution && (
+      <section class="cs-block"><h2>My contribution</h2><div class="prose" set:html={md(d.contribution)} /></section>
+    )}
+    {d.thinking && (
+      <section class="cs-block"><h2>The thinking</h2><p class="pullquote">“{d.thinking}”</p></section>
+    )}
+    {d.results.length > 0 && (
+      <section class="cs-block"><h2>Results in numbers</h2>
+        <div class="metrics">{d.results.map((r) => <div class="metric"><strong>{r.value}</strong><span>{r.label}</span></div>)}</div>
+      </section>
+    )}
+    {d.credits.length > 0 && (
+      <section class="cs-block"><h2>Credits</h2>
+        <ul class="credits">{d.credits.map((c) => <li><strong>{c.name}</strong><span>{c.role}</span></li>)}</ul>
+      </section>
+    )}
+
+    {next && next.id !== project.id && (
+      <section class="next-project" aria-label="Next project">
+        <a href={`/projects/${next.id}/`}>
+          <span class="eyebrow">Next project</span>
+          <p class="next-title">{next.data.title} →</p>
+        </a>
+      </section>
+    )}
+</article>

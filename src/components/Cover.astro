@@ -1,0 +1,34 @@
+---
+import { Picture } from 'astro:assets';
+import { resolveImage } from '../lib/images';
+import { youtubeThumb } from '../lib/site';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props { project: CollectionEntry<'work'>; sizes?: string; eager?: boolean }
+const { project, sizes = '(min-width: 1200px) 1200px, 100vw', eager = false } = Astro.props;
+const d = project.data;
+const img = resolveImage(d.cover);
+
+// Typographic fallback: campaign line (or title) with the last word set in italic serif.
+const line = d.campaignLine ?? d.title;
+const words = line.split(' ');
+const last = words.pop() ?? '';
+const head = words.join(' ');
+---
+{img ? (
+  <div class:list={['cover', 'cover--img', d.mediaStyle === 'screens' && 'cover--screen']}>
+    <Picture src={img} formats={['avif', 'webp']} widths={[600, 900, 1400, 1774, 2000]} sizes={sizes} alt={d.coverAlt ?? ''} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} />
+  </div>
+) : d.video ? (
+  <div class="cover cover--img">
+    <img src={youtubeThumb(d.video)} alt={d.coverAlt ?? `Still from ${d.title}`} width="480" height="360" loading={eager ? 'eager' : 'lazy'} />
+  </div>
+) : (
+  <div class:list={['cover', `cover--${d.coverStyle}`]} role="img" aria-label={d.title}>
+    <div class="cover__inner">
+      <div class="cover__row cover__row--top"><span>{d.client}</span><span>{d.category}</span></div>
+      <p class="cover__title">{head} <i>{last}</i></p>
+      <div class="cover__row cover__row--bottom"><span>{d.title}</span><span>{d.role.slice(0, 2).join(' & ')}</span></div>
+    </div>
+  </div>
+)}

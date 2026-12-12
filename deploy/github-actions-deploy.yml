@@ -1,0 +1,55 @@
+name: Deploy to VPS
+
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run build   # fails on missing required content fields or type errors
+
+      - name: Configure SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Upload release
+        run: |
+          REL=$(date -u +%Y%m%d%H%M%S)
+          echo "REL=$REL" >> "$GITHUB_ENV"
+          BASE=/var/www/simsarulhaq.com
+          ssh ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} "mkdir -p $BASE/releases/$REL"
+          rsync -az --delete dist/ ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }}:$BASE/releases/$REL/
+
+      - name: Switch to new release (rolls back if the smoke test fails)
+        run: |
+          BASE=/var/www/simsarulhaq.com
+          ssh ${{ secrets.SSH_USER }}@${{ secrets.SSH_HOST }} bash -s <<EOS
+          set -e
+          cd $BASE
+          PREV=\$(readlink current || true)
+          ln -sfn releases/$REL current.new && mv -T current.new current
+          code() { curl -s -o /dev/null -w '%{http_code}' "https://www.simsarulhaq.com\$1"; }
+          if [ "\$(code /)" = 200 ] && [ "\$(code /projects/)" = 200 ] && [ "\$(code /blog/)" = 200 ] && [ "\$(code /sitemap-index.xml)" = 200 ] && [ "\$(code /no-such-page/)" = 404 ]; then
+            echo "Smoke test passed"
+            ls -1dt releases/* | tail -n +6 | xargs -r rm -rf
+          else
+            echo "Smoke test FAILED, rolling back to \$PREV"
+            [ -n "\$PREV" ] && ln -sfn "\$PREV" current.new && mv -T current.new current
+            exit 1
+          fi
+          EOS

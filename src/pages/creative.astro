@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import VideoEmbed from '../components/VideoEmbed.astro';
+import Gallery from '../components/Gallery.astro';
+import Cta from '../components/Cta.astro';
+import { absolute, youtubeThumb } from '../lib/site';
+import film from '../content/creative/film.json';
+import photography from '../content/creative/photography.json';
+import illustration from '../content/creative/illustration.json';
+import rosebud from '../content/creative/rosebud.json';
+
+const ext = { target: '_blank', rel: 'noopener noreferrer' };
+const studioImages = rosebud.images.map((i: { image: string; alt: string; caption?: string }) => i);
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: film.videoTitle,
+    description: film.description,
+    thumbnailUrl: youtubeThumb(film.video),
+    embedUrl: `https://www.youtube-nocookie.com/embed/${film.video}`,
+    contentUrl: film.linkUrl,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: absolute('/') },
+      { '@type': 'ListItem', position: 2, name: 'Creative', item: absolute('/creative/') },
+    ],
+  },
+];
+---
+<BaseLayout
+  title="Creative Pursuits — Film, Photography, Illustration"
+  description="Personal films, photography, illustrations and Rosebud Studios: the creative work Simsarul Haq makes for himself."
+  path="/creative/"
+  jsonLd={jsonLd}
+>
+  <section class="section section--dark" style="padding-top: 56px" id="creative">
+    <div class="wrap">
+      <div class="section-heading">
+        <h1 style="font-size: clamp(45px, 6vw, 75px); letter-spacing: -3px; font-weight: 500; line-height: 1.1; margin: 0">Off the brief.</h1>
+        <span class="muted">PERSONAL CREATIVE PURSUITS</span>
+      </div>
+      <div class="creative-intro">
+        <p>A space for the stories I make for myself.</p>
+        <p>Filmmaking, illustration, and photography are part of how I explore ideas beyond my marketing work.</p>
+      </div>
+      <nav class="creative-nav" aria-label="Creative disciplines">
+        <a href="#filmmaking">Filmmaking</a>
+        <a href="#photography">Photography</a>
+        <a href="#illustrations">Illustrations</a>
+        <a href="#rosebud">Rosebud Studios</a>
+      </nav>
+
+      <div class="film-layout" id="filmmaking" style="scroll-margin-top: 110px">
+        <VideoEmbed id={film.video} title={film.videoTitle} poster={film.poster || undefined} label="Play film" />
+        <div class="film-copy">
+          <span class="eyebrow">{film.eyebrow}</span>
+          <h2>{film.title}</h2>
+          <p>{film.description}</p>
+          <ul class="tags">{film.tags.map((t) => <li>{t}</li>)}</ul>
+          <div class="film-links">
+            {film.caseStudy && <a class="pill pill--light" href={`/projects/${film.caseStudy}/`}>{film.caseStudyLabel}</a>}
+            <a class="text-link" href={film.linkUrl} {...ext}>{film.linkLabel}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="disciplines">
+        <section class="discipline" id="photography">
+          <span class="eyebrow eyebrow--accent">{photography.eyebrow}</span>
+          <h2 style="font-size: clamp(32px, 4.2vw, 54px); font-weight: 500; letter-spacing: -1.8px; line-height: 1.2; margin: 22px 0">{photography.title}</h2>
+          <p>{photography.intro}</p>
+          <a class="text-link" href={photography.linkUrl} {...ext}>{photography.linkLabel}</a>
+        </section>
+        <section class="discipline" id="illustrations">
+          <span class="eyebrow eyebrow--accent">{illustration.eyebrow}</span>
+          <h2 style="font-size: clamp(32px, 4.2vw, 54px); font-weight: 500; letter-spacing: -1.8px; line-height: 1.2; margin: 22px 0">{illustration.title}</h2>
+          <p>{illustration.intro}</p>
+          <a class="pill pill--light" href={illustration.linkUrl} {...ext}>{illustration.linkLabel}</a>
+        </section>
+      </div>
+      <Gallery items={photography.gallery} label="Photography" />
+      <Gallery items={illustration.gallery} label="Illustrations" />
+
+      <section class="studio" id="rosebud">
+        <div>
+          <span class="eyebrow">{rosebud.eyebrow}</span>
+          <h2 style="font-size: clamp(42px, 6vw, 72px); font-weight: 500; letter-spacing: -2.5px; line-height: 1.04; margin: 25px 0 0">Rosebud<br /><em style="font-family: Georgia, serif; font-weight: 400">Studios.</em></h2>
+        </div>
+        <div class="studio-copy">
+          <p>{rosebud.description}</p>
+          {rosebud.extra && <p>{rosebud.extra}</p>}
+          <a class="pill" href={rosebud.linkUrl} {...ext}>{rosebud.linkLabel}</a>
+        </div>
+      </section>
+      <Gallery items={studioImages} label="Rosebud Studios" />
+    </div>
+  </section>
+  <Cta />
+</BaseLayout>
